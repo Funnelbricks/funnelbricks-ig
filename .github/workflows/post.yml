@@ -1,0 +1,28 @@
+name: post
+on:
+  schedule:
+    # 12:00 and 19:00 Amsterdam. GitHub cron is UTC and may start a few minutes late.
+    # ponytail: fixed UTC+1 (winter); in summer (UTC+2) posts land at 13:00/20:00, shift to 10/17 then.
+    - cron: "0 11,18 * * *"
+  workflow_dispatch:
+    inputs:
+      check:
+        description: "Only check the connection (post nothing)"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: post
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python post.py ${{ inputs.check && '--check' || '' }}
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+      - name: save progress
+        run: |
+          git config user.name Funnelbricks
+          git config user.email 365628186+Funnelbricks@users.noreply.github.com
+          git add posted.json 2>/dev/null && git commit -m "posted" && git push || echo "nothing posted"
