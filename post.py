@@ -57,6 +57,8 @@ def main():
     page, ig = me["id"], me["instagram_business_account"]["id"]
     print("page:", me["name"], "| instagram:", me["instagram_business_account"]["username"])
     if "--check" in sys.argv:
+        d = call("debug_token", input_token=TOKEN)["data"]
+        print("token expires:", d.get("expires_at") or "never", "| valid:", d.get("is_valid"))
         return
     queue = json.load(open("queue.json", encoding="utf-8"))
     posted = json.load(open("posted.json", encoding="utf-8")) if os.path.exists("posted.json") else []
