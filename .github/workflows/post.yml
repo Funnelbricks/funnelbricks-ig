@@ -10,6 +10,10 @@ on:
         description: "Only check the connection (post nothing)"
         type: boolean
         default: true
+      now:
+        description: "Post this queue id right now (e.g. toons-001)"
+        type: string
+        default: ""
 permissions:
   contents: write
 concurrency: post
@@ -18,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python post.py ${{ inputs.check && '--check' || '' }}
+      - run: python post.py ${{ inputs.check && '--check' || '' }} ${{ inputs.now && format('--now {0}', inputs.now) || '' }}
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
       - name: save progress
